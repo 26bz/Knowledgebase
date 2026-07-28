@@ -53,6 +53,55 @@ class KnowledgeCategory extends Model
         return $query->where('is_active', true);
     }
 
+    public function descendantIds(int $maxDepth = 20): array
+    {
+        $ids = [];
+        $frontier = [$this->id];
+
+        for ($i = 0; $i < $maxDepth && !empty($frontier); $i++) {
+            $children = self::query()->whereIn('parent_id', $frontier)->pluck('id')->all();
+            $children = array_diff($children, $ids, [$this->id]);
+
+            if (empty($children)) {
+                break;
+            }
+
+            $ids = [...$ids, ...$children];
+            $frontier = $children;
+        }
+
+        return $ids;
+    }
+
+    public function isEffectivelyActive(int $maxDepth = 20): bool
+    {
+        $category = $this;
+        $seen = [];
+
+        for ($i = 0; $i < $maxDepth; $i++) {
+            if (!$category->is_active) {
+                return false;
+            }
+
+            if (in_array($category->id, $seen, true)) {
+                return false;
+            }
+            $seen[] = $category->id;
+
+            if (!$category->parent_id) {
+                return true;
+            }
+
+            $category = $category->relationLoaded('parent') ? $category->parent : $category->parent()->first();
+
+            if (!$category) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function scopeWithPublishedArticles(Builder $query): Builder
     {
         return $query->where(function (Builder $query) {

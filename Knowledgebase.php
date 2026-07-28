@@ -2,6 +2,7 @@
 
 namespace Paymenter\Extensions\Others\Knowledgebase;
 
+use App\Attributes\ExtensionMeta;
 use App\Classes\Extension\Extension;
 use App\Helpers\ExtensionHelper;
 use Illuminate\Support\Facades\Event;
@@ -20,6 +21,13 @@ use Paymenter\Extensions\Others\Knowledgebase\Models\KnowledgeCategory;
 use Paymenter\Extensions\Others\Knowledgebase\Policies\KnowledgeArticlePolicy;
 use Paymenter\Extensions\Others\Knowledgebase\Policies\KnowledgeCategoryPolicy;
 
+#[ExtensionMeta(
+    name: 'Knowledgebase',
+    description: 'A categorized help-center knowledge base with articles for the client area.',
+    version: '1.0.0',
+    author: '26bz',
+    url: 'https://26bz.com'
+)]
 class Knowledgebase extends Extension
 {
     public function getConfig($values = [])

@@ -24,7 +24,7 @@
                 </div>
                 <div class="mt-3 h-px w-full bg-neutral-200 dark:bg-neutral-700"></div>
                 <article class="prose dark:prose-invert max-w-full">
-                    {!! $article->content !!}
+                    {!! $article->sanitized_content !!}
                 </article>
             </div>
         </div>

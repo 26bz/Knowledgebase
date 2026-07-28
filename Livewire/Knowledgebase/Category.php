@@ -28,7 +28,7 @@ class Category extends Component
         ]);
 
         $hasVisibleContent = $category->publishedArticles->isNotEmpty() || $category->children->isNotEmpty();
-        abort_if(!$category->is_active || !$hasVisibleContent, 404);
+        abort_if(!$category->isEffectivelyActive() || !$hasVisibleContent, 404);
 
         $this->category = $category;
     }
@@ -37,7 +37,7 @@ class Category extends Component
     {
         $category = $this->category;
         $searchTerm = $this->resolveSearchTerm();
-        $searchResults = $this->fetchSearchResults($searchTerm);
+        $searchResults = $this->fetchSearchResults($searchTerm, [$category->id, ...$category->descendantIds()]);
 
         $description = Str::of($category->description ?? '')
             ->stripTags()

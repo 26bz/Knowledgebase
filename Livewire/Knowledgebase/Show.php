@@ -19,7 +19,12 @@ class Show extends Component
         }
 
         $article->load('category');
-        $article->recordView();
+
+        $viewedKey = 'kb_article_viewed_' . $article->id;
+        if (!session()->has($viewedKey)) {
+            session()->put($viewedKey, true);
+            $article->recordView();
+        }
 
         $this->article = $article;
         [$this->previousArticle, $this->nextArticle] = $article->adjacentArticles();

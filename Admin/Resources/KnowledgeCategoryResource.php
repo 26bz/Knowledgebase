@@ -59,14 +59,21 @@ class KnowledgeCategoryResource extends Resource
                     ->label('Slug')
                     ->required()
                     ->maxLength(255)
+                    ->unique(ignoreRecord: true)
                     ->placeholder('Unique slug for the category'),
                 Select::make('parent_id')
                     ->label('Parent Category')
                     ->searchable()
                     ->preload()
-                    ->options(fn () => KnowledgeCategory::query()
-                        ->orderBy('name')
-                        ->pluck('name', 'id'))
+                    ->options(function (?KnowledgeCategory $record) {
+                        $query = KnowledgeCategory::query()->orderBy('name');
+
+                        if ($record) {
+                            $query->whereNotIn('id', [$record->id, ...$record->descendantIds()]);
+                        }
+
+                        return $query->pluck('name', 'id');
+                    })
                     ->nullable()
                     ->helperText('Optional parent category to group subcategories.')
                     ->columnSpan(1),

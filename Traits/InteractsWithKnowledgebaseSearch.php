@@ -26,7 +26,7 @@ trait InteractsWithKnowledgebaseSearch
         return $perPage > 0 ? $perPage : 10;
     }
 
-    protected function fetchSearchResults(?string $term = null)
+    protected function fetchSearchResults(?string $term = null, ?array $categoryIds = null)
     {
         $term = $this->resolveSearchTerm($term);
         if ($term === '') {
@@ -35,10 +35,15 @@ trait InteractsWithKnowledgebaseSearch
 
         $perPage = $this->resolvePerPage();
 
-        return KnowledgeArticle::published()
+        $query = KnowledgeArticle::published()
             ->ordered()
             ->search($term)
-            ->with(['category:id,name,slug,parent_id'])
-            ->paginate($perPage, ['*'], 'searchPage');
+            ->with(['category:id,name,slug,parent_id']);
+
+        if ($categoryIds !== null) {
+            $query->whereIn('category_id', $categoryIds);
+        }
+
+        return $query->paginate($perPage, ['*'], 'searchPage');
     }
 }
