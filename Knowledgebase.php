@@ -24,7 +24,7 @@ use Paymenter\Extensions\Others\Knowledgebase\Policies\KnowledgeCategoryPolicy;
 #[ExtensionMeta(
     name: 'Knowledgebase',
     description: 'A categorized help-center knowledge base with articles for the client area.',
-    version: '1.0.0',
+    version: '1.1.0',
     author: '26bz',
     url: 'https://26bz.com'
 )]
